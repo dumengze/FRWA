@@ -1,0 +1,7 @@
+PyQt6==6.7.1
+Pillow==10.3.0
+PyYAML==6.0.2
+requests==2.32.3
+pytest==8.3.5
+typing-extensions>=4.13.2
+pywin32>=306; platform_system == "Windows"

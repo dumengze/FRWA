@@ -1,0 +1,61 @@
+app:
+  name: Fruit-tree Reconstruction Workflow Agent
+  run_dir: runs
+  dry_run_default: false
+  theme: dark
+
+models:
+  text_llm:
+    provider: ollama
+    endpoint: http://127.0.0.1:11434
+    model: qwen3:8b
+    timeout: 180
+    keep_alive: 15m
+    num_ctx: 16384
+
+planner:
+  require_llm: true
+
+audit:
+  min_confidence: 0.55
+  require_llm: false
+
+runtime:
+  max_step_attempts: 3
+  intervention_poll_s: 1.0
+
+nerfstudio:
+  # Repo root that contains data/, exports/, outputs/ (not the nested package folder).
+  conda_env: nerfstudio
+  workdir: ''
+
+workflow:
+  defaults:
+    nerfstudio_input_path: ''
+    nerfstudio_output_dir: ''
+    nerfstudio_training_output_dir: ''
+    nerfstudio_export_dir: ''
+    nerfstudio_process_kind: images
+    nerfstudio_export_config_path: ''
+    global_map_path: ''
+    segmented_ply_path: ''
+    min_pose_count: 20
+    min_image_count: 20
+    min_input_bytes: 1024
+    pointcloud_num_points: 1000000
+    manual_handoff_timeout_s: 0
+    manual_handoff_poll_s: 1.0
+    stage1_operator_instructions: >-
+      Start task/mapping.sh offline on the robot host to acquire the global map.
+      When mapping finishes, return the .ply or .pcd point-cloud file path.
+    stage2_operator_instructions: >-
+      Finish single-tree UAV PNG capture offline.
+      When capture finishes, return the folder that contains the PNG frames
+      (typically hundreds of sequential files such as frame_00001.png).
+    segmentation_operator_instructions: >-
+      Segment the target tree from the global map offline, before UAV capture.
+      When segmentation finishes, return the segmented .ply file path
+      (for example tree_segment.ply).
+
+external_tools:
+  stages: {}
